@@ -2,7 +2,7 @@
     "name": "AI Semantic Search",
     "slug": "semantic-search",
     "version": "1.0.0",
-    "released": null,
+    "released": "2026-12-02",
     "packagist": "meetmage/module-semantic-search",
     "description": "Free AI search for Magento 2: shoppers find products by meaning, not only exact words. Hybrid keyword + vector search on the OpenSearch your store already runs, with a free self-hosted Ollama model, OpenAI or Google Gemini.",
     "shortDescription": "AI semantic search: hybrid keyword + vector search on your own OpenSearch, with Ollama, OpenAI or Gemini",
@@ -91,5 +91,5 @@
         }
     ],
     "documentation": "https://github.com/meetmage-extensions/magento2-module-semantic-search#readme",
-    "status": "in-development"
+    "status": "released"
 }

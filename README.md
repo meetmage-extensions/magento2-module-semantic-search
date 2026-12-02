@@ -10,7 +10,7 @@ It runs on the OpenSearch your store already uses, with **hybrid search**: Magen
 before, and meaning-based matches are added and re-ranked on top. No monthly search service, no separate vector
 database.
 
-> **Status:** in development, not released yet. Tested on Magento Open Source 2.4.9 with OpenSearch 2.19 and a
+> Tested on Magento Open Source 2.4.9 with OpenSearch 2.19 and a
 > Hyvä Theme storefront.
 
 [![CI](https://github.com/meetmage-extensions/magento2-module-semantic-search/actions/workflows/ci.yml/badge.svg)](https://github.com/meetmage-extensions/magento2-module-semantic-search/actions/workflows/ci.yml)
