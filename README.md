@@ -1,5 +1,7 @@
 # AI Semantic Search for Magento 2
 
+![AI Semantic Search for Magento 2](docs/images/hero.webp)
+
 Free AI search for Magento 2 and Adobe Commerce. Shoppers find products by **meaning**, not only by the exact words
 in the product name: "rain coat" finds a *waterproof shell*, "shoes for mountains" finds *hiking boots*, "something
 to keep coffee hot" finds an *insulated flask*.

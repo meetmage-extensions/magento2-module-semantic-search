@@ -68,7 +68,28 @@
         "hyva"
     ],
     "testedOn": "2.4.9",
-    "images": [],
+    "images": [
+        {
+            "src": "docs/images/hero.webp",
+            "alt": "AI Semantic Search for Magento 2: shoppers find products by meaning"
+        },
+        {
+            "src": "docs/images/meaning-match.webp",
+            "alt": "A search for a rain coat finds a waterproof rain shell"
+        },
+        {
+            "src": "docs/images/hybrid-search.webp",
+            "alt": "Keyword and vector search merge into one ranked list of products"
+        },
+        {
+            "src": "docs/images/own-server.webp",
+            "alt": "Runs on your own OpenSearch, with a free local AI model if you prefer"
+        },
+        {
+            "src": "docs/images/compare-results.webp",
+            "alt": "Admin page comparing keyword-only and AI search results side by side"
+        }
+    ],
     "documentation": "https://github.com/meetmage-extensions/magento2-module-semantic-search#readme",
     "status": "in-development"
 }
