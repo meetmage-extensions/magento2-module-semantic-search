@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="MeetMage_SemanticSearch::dashboard" title="AI Semantic Search" translate="title"
+             module="MeetMage_SemanticSearch" sortOrder="70" parent="Magento_Backend::marketing_seo"
+             action="meetmage_semantic/dashboard/index" resource="MeetMage_SemanticSearch::dashboard"/>
+    </menu>
+</config>

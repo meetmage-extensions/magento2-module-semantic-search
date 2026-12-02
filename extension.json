@@ -1,0 +1,74 @@
+{
+    "name": "AI Semantic Search",
+    "slug": "semantic-search",
+    "version": "1.0.0",
+    "released": null,
+    "packagist": "meetmage/module-semantic-search",
+    "description": "Free AI search for Magento 2: shoppers find products by meaning, not only exact words. Hybrid keyword + vector search on the OpenSearch your store already runs, with a free self-hosted Ollama model, OpenAI or Google Gemini.",
+    "shortDescription": "AI semantic search: hybrid keyword + vector search on your own OpenSearch, with Ollama, OpenAI or Gemini",
+    "category": "seo-ai",
+    "icon": "search",
+    "features": [
+        {
+            "icon": "search",
+            "title": "Finds products by meaning",
+            "text": "\"rain coat\" finds a waterproof shell, \"shoes for mountains\" finds hiking boots, \"something to keep coffee hot\" finds an insulated flask, even when those words aren't in the product name."
+        },
+        {
+            "icon": "layers",
+            "title": "Hybrid, not a replacement",
+            "text": "Magento's keyword search keeps working: exact matches stay first, filters and layered navigation work as before, and meaning-based matches are added and re-ranked on top."
+        },
+        {
+            "icon": "server",
+            "title": "Runs on your own OpenSearch",
+            "text": "Uses the k-NN vector search built into OpenSearch, which Magento 2.4 already requires. No monthly search service and no separate vector database."
+        },
+        {
+            "icon": "sparkles",
+            "title": "Free local AI, or OpenAI and Gemini",
+            "text": "Run a free embedding model with Ollama on your own server so no text leaves it, or use OpenAI or Google Gemini for a few cents per thousand products."
+        },
+        {
+            "icon": "shield",
+            "title": "Safe by default",
+            "text": "If the AI provider is slow or down, search runs on keywords only. Unchanged products are never sent twice, and nothing changes until the search index is ready."
+        },
+        {
+            "icon": "chart",
+            "title": "See the difference",
+            "text": "An admin page compares keyword-only and AI results side by side for any search, with coverage per store view, plus CLI commands and a cron job for new products."
+        }
+    ],
+    "compatibility": {
+        "magento": [
+            "2.4.6",
+            "2.4.7",
+            "2.4.8",
+            "2.4.9"
+        ],
+        "php": [
+            "8.1",
+            "8.2",
+            "8.3",
+            "8.4",
+            "8.5"
+        ],
+        "hyva": true,
+        "hyvaVersion": ">=1.3.0"
+    },
+    "tags": [
+        "ai-search",
+        "semantic-search",
+        "vector-search",
+        "opensearch",
+        "ollama",
+        "openai",
+        "gemini",
+        "hyva"
+    ],
+    "testedOn": "2.4.9",
+    "images": [],
+    "documentation": "https://github.com/meetmage-extensions/magento2-module-semantic-search#readme",
+    "status": "in-development"
+}

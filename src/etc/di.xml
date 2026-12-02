@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Index: k-NN setting, vector field mapping and vector values in product documents -->
+    <type name="Magento\OpenSearch\Model\SearchClient">
+        <plugin name="meetmage_semantic_index" type="MeetMage\SemanticSearch\Plugin\SearchClientPlugin"/>
+    </type>
+    <type name="Magento\Elasticsearch\Model\Adapter\BatchDataMapper\ProductDataMapper">
+        <plugin name="meetmage_semantic_documents" type="MeetMage\SemanticSearch\Plugin\ProductDataMapperPlugin"/>
+    </type>
+    <!-- Search: adds the k-NN clause to storefront quick search -->
+    <type name="Magento\OpenSearch\SearchAdapter\Mapper">
+        <plugin name="meetmage_semantic_query" type="MeetMage\SemanticSearch\Plugin\QueryMapperPlugin"/>
+    </type>
+
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="meetmage_semantic_embed"
+                      xsi:type="object">MeetMage\SemanticSearch\Console\Command\EmbedCommand</item>
+                <item name="meetmage_semantic_compare"
+                      xsi:type="object">MeetMage\SemanticSearch\Console\Command\CompareCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="MeetMage\SemanticSearch\Console\Command\EmbedCommand">
+        <arguments>
+            <argument name="embedder" xsi:type="object">MeetMage\SemanticSearch\Model\Embedder\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="MeetMage\SemanticSearch\Console\Command\CompareCommand">
+        <arguments>
+            <argument name="compare" xsi:type="object">MeetMage\SemanticSearch\Model\Compare\Proxy</argument>
+        </arguments>
+    </type>
+</config>

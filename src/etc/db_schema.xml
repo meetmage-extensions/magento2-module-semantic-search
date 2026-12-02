@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <!-- One vector per product and store view. text_hash includes the model key, so a new provider,
+         model or size re-embeds everything; unchanged text never costs a second API call. -->
+    <table name="meetmage_semantic_embedding" resource="default" engine="innodb"
+           comment="MeetMage AI Semantic Search: product embeddings">
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store ID"/>
+        <column xsi:type="varchar" name="model_key" nullable="false" length="191" comment="Provider, model, size"/>
+        <column xsi:type="varchar" name="text_hash" nullable="false" length="64" comment="Hash of model key and text"/>
+        <column xsi:type="mediumblob" name="vector" nullable="false" comment="float32 values"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP"
+                on_update="true" comment="Updated"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="product_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MEETMAGE_SEMANTIC_EMBEDDING_PRODUCT_ID"
+                    table="meetmage_semantic_embedding" column="product_id"
+                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="MEETMAGE_SEMANTIC_EMBEDDING_MODEL_KEY" indexType="btree">
+            <column name="model_key"/>
+        </index>
+    </table>
+</schema>

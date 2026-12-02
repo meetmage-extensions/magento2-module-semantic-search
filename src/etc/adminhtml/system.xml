@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="meetmage" translate="label" sortOrder="400">
+            <label>MeetMage</label>
+        </tab>
+        <section id="meetmage_semanticsearch" translate="label" sortOrder="10" showInDefault="1">
+            <class>separator-top</class>
+            <label>AI Semantic Search</label>
+            <tab>meetmage</tab>
+            <resource>MeetMage_SemanticSearch::config</resource>
+            <group id="general" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>General</label>
+                <comment><![CDATA[Needs OpenSearch with the k-NN plugin (included in the standard OpenSearch download).
+                    After enabling or changing the provider, model or dimensions, run
+                    <code>bin/magento meetmage:semantic:embed --all</code> and a full
+                    <code>catalogsearch_fulltext</code> reindex. Status and a keyword vs AI comparison are under
+                    <strong>Marketing &gt; SEO &amp; Search &gt; AI Semantic Search</strong>.]]></comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="provider" translate="label comment" sortOrder="20" showInDefault="1">
+                <label>Embedding Provider</label>
+                <comment><![CDATA[The provider turns product text and search terms into vectors. Ollama runs on your
+                    own server for free; OpenAI and Gemini need an API key and cost a few cents per thousand
+                    products.]]></comment>
+                <field id="provider" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Provider</label>
+                    <source_model>MeetMage\SemanticSearch\Model\Source\Provider</source_model>
+                </field>
+                <field id="api_key" translate="label" type="obscure" sortOrder="20" showInDefault="1">
+                    <label>API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="provider" separator=",">openai,gemini</field>
+                    </depends>
+                </field>
+                <field id="ollama_url" translate="label" type="text" sortOrder="30" showInDefault="1">
+                    <label>Ollama URL</label>
+                    <depends>
+                        <field id="provider">ollama</field>
+                    </depends>
+                </field>
+                <field id="model" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>Model</label>
+                    <comment><![CDATA[Leave empty for the default: text-embedding-3-small (OpenAI),
+                        gemini-embedding-001 (Gemini) or nomic-embed-text (Ollama).]]></comment>
+                </field>
+                <field id="dimensions" translate="label comment" type="text" sortOrder="50" showInDefault="1">
+                    <label>Vector Dimensions</label>
+                    <comment>768 works with all three defaults. Ollama models have a fixed size
+                        (nomic-embed-text: 768).</comment>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-64-4096</validate>
+                </field>
+                <field id="timeout" translate="label" type="text" sortOrder="60" showInDefault="1">
+                    <label>Request Timeout (Seconds)</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-2-120</validate>
+                </field>
+            </group>
+            <group id="indexing" translate="label" sortOrder="30" showInDefault="1">
+                <label>Product Text</label>
+                <field id="attributes" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Extra Attributes</label>
+                    <comment>Attribute codes added to the text, comma-separated. Name, descriptions and
+                        categories are always used.</comment>
+                </field>
+                <field id="max_length" translate="label" type="text" sortOrder="20" showInDefault="1">
+                    <label>Maximum Text Length</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-200-8000</validate>
+                </field>
+                <field id="batch_size" translate="label" type="text" sortOrder="30" showInDefault="1">
+                    <label>Products per Request</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-100</validate>
+                </field>
+            </group>
+            <group id="ranking" translate="label comment" sortOrder="40" showInDefault="1">
+                <label>Ranking</label>
+                <comment>Exact keyword matches keep scoring as before. These settings control how much
+                    meaning-based matches count.</comment>
+                <field id="weight" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Semantic Weight</label>
+                    <comment>Points the closest match by meaning adds to its search score. A strong keyword
+                        match scores about 20 to 60. Try the comparison page after changing it.</comment>
+                    <validate>required-entry validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="window" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Relevance Window</label>
+                    <comment>Products within this distance of the closest match (k-NN score, 0 to 1) get
+                        points, more the closer they are. Smaller is stricter.</comment>
+                    <validate>required-entry validate-number validate-number-range number-range-0.001-0.5</validate>
+                </field>
+                <field id="candidates" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Semantic Matches per Search</label>
+                    <comment>How many nearest products the vector search considers before filters.</comment>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-500</validate>
+                </field>
+                <field id="min_similarity" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>Minimum Similarity</label>
+                    <comment>0 to 1. When even the closest match scores lower, the search runs on keywords
+                        only, so unrelated searches don't return random products. Empty: 0.80 for
+                        nomic-embed-text, off for other models. The comparison page shows each search's
+                        best score.</comment>
+                    <validate>validate-number validate-number-range number-range-0-1</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

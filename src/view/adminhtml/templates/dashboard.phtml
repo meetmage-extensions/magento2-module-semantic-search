@@ -1,0 +1,154 @@
+<?php
+/**
+ * @var \Magento\Backend\Block\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \MeetMage\SemanticSearch\ViewModel\Dashboard $viewModel
+ */
+$viewModel = $block->getData('view_model');
+$settings = $viewModel->getSettings();
+$cluster = $viewModel->getCluster();
+$stores = $viewModel->getStores();
+$outdated = $viewModel->getOutdatedCount();
+$comparison = $viewModel->getComparison();
+$term = $viewModel->getTerm();
+$ok = static fn (bool $v): string => $v ? 'meetmage-ss-ok' : 'meetmage-ss-bad';
+$reindexNote = __(
+    'Run bin/magento meetmage:semantic:embed --all, then bin/magento indexer:reindex catalogsearch_fulltext.'
+);
+$notOpenSearch = __('The catalog search engine is not OpenSearch, so semantic search is not used.');
+?>
+<div class="meetmage-ss">
+    <?php if (!$settings['enabled']): ?>
+        <div class="message message-notice">
+            <?= $escaper->escapeHtml(__('AI Semantic Search is switched off.')) ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getSettingsUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Open the settings')) ?>
+            </a>
+        </div>
+    <?php elseif (!$settings['active']): ?>
+        <div class="message message-error">
+            <?= $escaper->escapeHtml($notOpenSearch) ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($outdated > 0): ?>
+        <div class="message message-warning">
+            <?= $escaper->escapeHtml(__(
+                '%1 stored vectors are from a previous provider, model or size.',
+                $outdated
+            )) ?>
+            <?= $escaper->escapeHtml($reindexNote) ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="meetmage-ss-grid">
+        <section class="meetmage-ss-card">
+            <h2><?= $escaper->escapeHtml(__('Setup')) ?></h2>
+            <dl>
+                <dt><?= $escaper->escapeHtml(__('Provider')) ?></dt>
+                <dd><?= $escaper->escapeHtml($settings['provider'] . ' / ' . $settings['model']) ?></dd>
+                <dt><?= $escaper->escapeHtml(__('Vector size')) ?></dt>
+                <dd><?= (int) $settings['dimensions'] ?></dd>
+                <dt><?= $escaper->escapeHtml(__('OpenSearch')) ?></dt>
+                <dd class="<?= $escaper->escapeHtmlAttr($ok($cluster['version'] !== '')) ?>">
+                    <?= $escaper->escapeHtml($cluster['version'] ?: $cluster['error']) ?>
+                </dd>
+                <dt><?= $escaper->escapeHtml(__('k-NN plugin')) ?></dt>
+                <dd class="<?= $escaper->escapeHtmlAttr($ok($cluster['knn'])) ?>">
+                    <?= $escaper->escapeHtml($cluster['knn'] ? __('Installed') : __('Missing')) ?>
+                </dd>
+            </dl>
+            <form method="post" action="<?= $escaper->escapeUrl($viewModel->getEmbedUrl()) ?>">
+                <?= $block->getBlockHtml('formkey') ?>
+                <button type="submit" class="action-default">
+                    <span><?= $escaper->escapeHtml(__('Embed Changed Products Now')) ?></span>
+                </button>
+                <a class="action-default" href="<?= $escaper->escapeUrl($viewModel->getSettingsUrl()) ?>">
+                    <?= $escaper->escapeHtml(__('Settings')) ?>
+                </a>
+            </form>
+        </section>
+
+        <section class="meetmage-ss-card">
+            <h2><?= $escaper->escapeHtml(__('Coverage')) ?></h2>
+            <table class="data-grid">
+                <thead>
+                <tr>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('Store view')) ?></th>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('Vector field')) ?></th>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('Products with vectors')) ?></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($stores as $row): ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($row['name']) ?></td>
+                        <td class="<?= $escaper->escapeHtmlAttr($ok((bool) $row['mapped'])) ?>">
+                            <?= $escaper->escapeHtml($row['mapped'] ? __('Ready') : __('Needs full reindex')) ?>
+                        </td>
+                        <td>
+                            <?= (int) $row['counts']['vectors'] ?> / <?= (int) $row['counts']['documents'] ?>
+                            <span class="meetmage-ss-muted">
+                                (<?= $escaper->escapeHtml(__('%1 stored', (int) $row['stored'])) ?>)
+                            </span>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p class="meetmage-ss-muted"><?= $escaper->escapeHtml($reindexNote) ?></p>
+        </section>
+    </div>
+
+    <section class="meetmage-ss-card">
+        <h2><?= $escaper->escapeHtml(__('Compare search results')) ?></h2>
+        <form method="get" action="<?= $escaper->escapeUrl($viewModel->getPageUrl()) ?>" class="meetmage-ss-form">
+            <input type="text" name="q" class="admin__control-text" required maxlength="200"
+                   value="<?= $escaper->escapeHtmlAttr($term) ?>"
+                   placeholder="<?= $escaper->escapeHtmlAttr(__('e.g. warm jacket for rainy hikes')) ?>">
+            <select name="store" class="admin__control-select">
+                <?php foreach ($viewModel->getStoreOptions() as $id => $name): ?>
+                    <option value="<?= (int) $id ?>"<?= $id === $viewModel->getCompareStoreId() ? ' selected' : '' ?>>
+                        <?= $escaper->escapeHtml($name) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="action-primary">
+                <span><?= $escaper->escapeHtml(__('Compare')) ?></span>
+            </button>
+        </form>
+        <?php if ($comparison !== null && isset($comparison['error'])): ?>
+            <div class="message message-error"><?= $escaper->escapeHtml($comparison['error']) ?></div>
+        <?php elseif ($comparison !== null): ?>
+            <?php $used = $comparison['top'] > 0 && $comparison['top'] >= $comparison['threshold']; ?>
+            <p class="meetmage-ss-muted">
+                <?= $escaper->escapeHtml(__(
+                    'Best AI match score: %1. Minimum similarity: %2, so AI is %3 for this search.',
+                    number_format((float) $comparison['top'], 4),
+                    number_format((float) $comparison['threshold'], 2),
+                    $used ? __('used') : __('not used')
+                )) ?>
+            </p>
+            <div class="meetmage-ss-grid">
+                <?php foreach (['keyword' => __('Keyword only'), 'semantic' => __('With AI')] as $key => $title): ?>
+                    <div>
+                        <h3><?= $escaper->escapeHtml($title) ?></h3>
+                        <?php if (!$comparison[$key]): ?>
+                            <p class="meetmage-ss-muted"><?= $escaper->escapeHtml(__('No results')) ?></p>
+                        <?php else: ?>
+                            <ol class="meetmage-ss-results">
+                                <?php foreach ($comparison[$key] as $item): ?>
+                                    <li>
+                                        <?= $escaper->escapeHtml($item['name']) ?>
+                                        <span class="meetmage-ss-muted">
+                                            <?= $escaper->escapeHtml((string) $item['score']) ?>
+                                        </span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ol>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+</div>

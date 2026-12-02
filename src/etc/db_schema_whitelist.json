@@ -1,0 +1,19 @@
+{
+    "meetmage_semantic_embedding": {
+        "column": {
+            "product_id": true,
+            "store_id": true,
+            "model_key": true,
+            "text_hash": true,
+            "vector": true,
+            "updated_at": true
+        },
+        "index": {
+            "MEETMAGE_SEMANTIC_EMBEDDING_MODEL_KEY": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MEETMAGE_SEMANTIC_EMBEDDING_PRODUCT_ID": true
+        }
+    }
+}
